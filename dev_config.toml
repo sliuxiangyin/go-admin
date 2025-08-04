@@ -1,0 +1,17 @@
+[server]
+port = 8080
+host = "localhost"
+backendAddress = "admin"
+
+[database]
+driver = "mysql"
+dsn = "root:safdwe1324ewr13r@tcp(192.168.31.245:3306)/go-admin?charset=utf8mb4&parseTime=True&loc=Local"
+
+[jwt]
+secretKey = "42A2F67B54B8D4A848A36B390B0FC8C3"
+expire = 360000
+# 需要跳过JWT校验的路径列表（精确匹配）
+skip_jwt_paths = [
+    "/admin/login", # 登录接口
+    "/admin/logout", # 登出接口
+]

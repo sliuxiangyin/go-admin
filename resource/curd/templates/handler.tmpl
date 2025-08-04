@@ -1,0 +1,72 @@
+package handlers
+
+import (
+	"github.com/gofiber/fiber/v3"
+	"go-vite-tailwind-admin/internal/services"
+	"go-vite-tailwind-admin/internal/infra/response"
+    "go-vite-tailwind-admin/internal/infra/utils"
+    "go-vite-tailwind-admin/internal/model/params"
+    "go-vite-tailwind-admin/internal/model/request"
+    "strconv"
+)
+
+type {{.Name}}Handler struct {
+	*Base
+	{{.NameSnakeCase}}Service *services.{{.Name}}Service
+}
+
+func New{{.Name}}Handler(router fiber.Router, {{.NameSnakeCase}}Service *services.{{.Name}}Service) *{{.Name}}Handler {
+	h := &{{.Name}}Handler{
+		{{.NameSnakeCase}}Service: {{.NameSnakeCase}}Service,
+	}
+	router.Get("/", h.Index)
+	router.Get("/:id", h.Get)
+	router.Post("/", h.Save)
+	router.Post("/:id", h.Update)
+	router.Delete("/:id", h.Delete)
+	router.Post("/delete", h.BatchDelete)
+	return h
+}
+
+func (ctr *{{.Name}}Handler) Index(ctx fiber.Ctx) error {
+	    param := params.IndexParam{
+    		Page:     1,
+    		PerPage:  15,
+    		OrderBy:  "id",
+    		OrderDir: "desc",
+    	}
+
+    	if ctx.Query("page") != "" {
+    		param.Page, _ = strconv.Atoi(ctx.Query("page"))
+    	}
+
+    	if ctx.Query("perPage") != "" {
+    		param.PerPage, _ = strconv.Atoi(ctx.Query("perPage"))
+    	}
+    	param.OrderBy = ctx.Query("orderBy", "id")     // 默认按id排序
+    	param.OrderDir = ctx.Query("orderDir", "desc") // 默认升序
+    	ctx.Queries()
+    	items, count, err := ctr.{{.NameSnakeCase}}Service.Index(&param)
+    	if err != nil {
+    		return response.Error(ctx, "查询总数失败", err)
+    	}
+    	return response.Ok(ctx, "ok", fiber.Map{
+    		"items": items,
+    		"total": count,
+    	})
+}
+func (ctr *{{.Name}}Handler) Get(ctx fiber.Ctx) error {
+	return ctr.{{.NameSnakeCase}}Service.Get()
+}
+func (ctr *{{.Name}}Handler) Save(ctx fiber.Ctx) error {
+	return ctr.{{.NameSnakeCase}}Service.Save()
+}
+func (ctr *{{.Name}}Handler) Update(ctx fiber.Ctx) error {
+	return ctr.{{.NameSnakeCase}}Service.Update()
+}
+func (ctr *{{.Name}}Handler) Delete(ctx fiber.Ctx) error {
+	return ctr.{{.NameSnakeCase}}Service.Delete()
+}
+func (ctr *{{.Name}}Handler) BatchDelete(ctx fiber.Ctx) error {
+	return ctr.{{.NameSnakeCase}}Service.BatchDelete()
+}

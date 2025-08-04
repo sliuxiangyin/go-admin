@@ -1,0 +1,7 @@
+[server]
+port = 8080
+host = "localhost"
+
+[database]
+driver = "mysql"
+dsn = "tiezi:safdwe1324ewr13r@tcp(192.168.31.245:3306)/go-admin?charset=utf8mb4&parseTime=True&loc=Asia/Shanghai"

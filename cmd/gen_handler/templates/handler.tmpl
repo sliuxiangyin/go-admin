@@ -1,0 +1,64 @@
+package handlers
+
+import (
+	   "github.com/go-playground/validator/v10"
+    	"github.com/gofiber/fiber/v3"
+    	"go-vite-tailwind-admin/internal/infra/response"
+    	"go-vite-tailwind-admin/internal/model/params"
+    	"go-vite-tailwind-admin/internal/model/request"
+    	"go-vite-tailwind-admin/internal/services"
+    	"strconv"
+)
+
+type {{.name}}Handler struct {
+	*AdminBase
+	{{.nameCamelCase}}Service *services.{{.name}}Service
+}
+
+func New{{.name}}Handler(router fiber.Router, {{.nameCamelCase}}Service *services.{{.name}}Service) *{{.name}}Handler {
+	h := &{{.name}}Handler{
+		{{.nameCamelCase}}Service: {{.nameCamelCase}}Service,
+	}
+	router.Get("/lists", h.Lists).Name(".lists")
+	router.Post("/", h.Save).Name(".save")
+	router.Put("/:id", h.Update).Name(".update")
+	router.Delete("/:id", h.Delete).Name(".delete")
+	router.Post("/delete", h.BatchDelete).Name(".batchDelete")
+
+	return h
+}
+
+func (ctr *{{.name}}Handler) Lists(ctx fiber.Ctx) error {
+	    param := params.ListsParam{
+    		Page:     1,
+    		PerPage:  15,
+    		OrderBy:  "id",
+    		OrderDir: "desc",
+    	}
+
+    	if ctx.Query("page") != "" {
+    		param.Page, _ = strconv.Atoi(ctx.Query("page"))
+    	}
+
+    	if ctx.Query("perPage") != "" {
+    		param.PerPage, _ = strconv.Atoi(ctx.Query("perPage"))
+    	}
+    	param.OrderBy = ctx.Query("orderBy", "id")     // 默认按id排序
+    	param.OrderDir = ctx.Query("orderDir", "desc") // 默认升序
+    	ctx.Queries()
+    	items, count, err := ctr.{{.nameCamelCase}}Service.Lists(&param)
+    	if err != nil {
+    		return response.Error(ctx, "查询总数失败", err)
+    	}
+    	return response.Ok(ctx, "ok", fiber.Map{
+    		"items": items,
+    		"total": count,
+    	})
+}
+func (ctr *{{.name}}Handler) Get(ctx fiber.Ctx) error {
+	return ctr.{{.nameCamelCase}}Service.Get()
+}
+{{.save}}
+{{.update}}
+{{.delete}}
+{{.batchDelete}}

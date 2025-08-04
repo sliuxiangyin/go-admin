@@ -1,0 +1,44 @@
+package services
+import (
+	"errors"
+	"go-vite-tailwind-admin/internal/dal/model"
+	"go-vite-tailwind-admin/internal/dal/query"
+	"go-vite-tailwind-admin/internal/model/params"
+	"gorm.io/gen/field"
+
+)
+type {{.name}}Service struct {
+}
+
+func New{{.name}}Service() *{{.name}}Service {
+	return &{{.name}}Service{}
+}
+
+func (ser *{{.name}}Service) Lists(param *params.ListsParam) ([]*model.{{.modelName}}, int64, error) {
+	// 分页查询数据（注意：需根据实际表结构调整字段名）
+    	offset := (param.Page - 1) * param.PerPage
+
+    	var {{.modelCamelCase}} = query.Q.{{.modelName}}
+
+    	orderField, ok := {{.modelCamelCase}}.GetFieldByName(param.OrderBy)
+    	if !ok {
+    		return nil, 0, errors.New("排序字段错误")
+    	}
+    	// 根据orderDir动态设置排序方向
+    	var orderClause field.Expr
+    	if param.OrderDir == "asc" {
+    		orderClause = orderField.Asc()
+    	} else {
+    		orderClause = orderField.Desc()
+    	}
+    	items, count, err := {{.modelCamelCase}}.Order(orderClause).FindByPage(offset, param.PerPage)
+    	return items, count, err
+}
+func (ser *{{.name}}Service) Get() error {
+	return nil
+}
+
+{{.save}}
+{{.update}}
+{{.delete}}
+{{.batchDelete}}

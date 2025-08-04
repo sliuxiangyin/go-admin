@@ -1,0 +1,51 @@
+package services
+import (
+	"errors"
+	"go-vite-tailwind-admin/internal/dal/model"
+	"go-vite-tailwind-admin/internal/dal/query"
+	"go-vite-tailwind-admin/internal/model/params"
+	"gorm.io/gen/field"
+	"time"
+)
+type {{.Name}}Service struct {
+}
+
+func New{{.Name}}Service() *{{.Name}}Service {
+	return &{{.Name}}Service{}
+}
+
+func (ser *{{.Name}}Service) Index(param *params.IndexParam) ([]*model.{{.Name}}, int64, error) {
+	// 分页查询数据（注意：需根据实际表结构调整字段名）
+    	offset := (param.Page - 1) * param.PerPage
+
+    	var {{.NameSnakeCase}} = query.Q.{{.Name}}
+
+    	orderField, ok := {{.NameSnakeCase}}.GetFieldByName(param.OrderBy)
+    	if !ok {
+    		return nil, 0, errors.New("排序字段错误")
+    	}
+    	// 根据orderDir动态设置排序方向
+    	var orderClause field.Expr
+    	if param.OrderDir == "asc" {
+    		orderClause = orderField.Asc()
+    	} else {
+    		orderClause = orderField.Desc()
+    	}
+    	items, count, err := {{.NameSnakeCase}}.Select({{.NameSnakeCase}}.AllFields).Order(orderClause).FindByPage(offset, param.PerPage)
+    	return items, count, err
+}
+func (ser *{{.Name}}Service) Get() error {
+	return nil
+}
+func (ser *{{.Name}}Service) Save() error {
+	return nil
+}
+func (ser *{{.Name}}Service) Update() error {
+	return nil
+}
+func (ser *{{.Name}}Service) Delete() error {
+	return nil
+}
+func (ser *{{.Name}}Service) BatchDelete() error {
+	return nil
+}
